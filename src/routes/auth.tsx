@@ -1,4 +1,4 @@
-import { SignInButton, SignUpButton } from "@lovable.dev/lovable-auth-js";
+import { SignInButton } from "@lovable.dev/lovable-auth-js";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -6,7 +6,7 @@ import { BrandHeader } from "@/components/BrandHeader";
 import { lovable } from "@/integrations/lovable-client";
 
 const TITLE = "تسجيل الدخول — مدير طلبات شي إن";
-const DESCRIPTION = "سجّلي الدخول بإيميلك لإدارة طلباتك وشحناتك وصورك الخاصة.";
+const DESCRIPTION = "سجّلي الدخول باستخدام Google لإدارة طلباتك وشحناتك وصورك الخاصة.";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { error?: string; error_description?: string } => {
@@ -58,8 +58,8 @@ function AuthPage() {
         <BrandHeader />
         <h2 className="account-title">تسجيل الدخول</h2>
         <p className="account-text">
-          ادخلي بإيميلك لتظهر لك طلباتك وصورك الخاصة على أي جهاز. بعد إنشاء الحساب تدخلين مباشرة،
-          ويصل طلب اعتمادك إلى المسؤول تلقائياً.
+          ادخلي باستخدام Google فقط لتظهر لك طلباتك وصورك الخاصة على أي جهاز.
+          عند الدخول لأول مرة يُنشأ حسابك تلقائياً، ويصل طلب اعتمادك إلى المسؤول.
         </p>
         {failed ? (
           <div className="account-note error">
@@ -81,20 +81,7 @@ function AuthPage() {
               دخول
             </button>
           </SignInButton>
-          <SignUpButton
-            client={lovable.auth}
-            callbackURL="/"
-            errorCallbackURL="/auth"
-            locale="ar"
-            onSignedIn={onSignedIn}
-            onError={onError}
-          >
-            <button type="button" className="btn">
-              ليس لديك حساب؟ أنشئي حساباً
-            </button>
-          </SignUpButton>
         </div>
-        <p className="account-text">نسيتِ كلمة المرور؟ اضغطي «دخول» ثم اختاري «نسيت كلمة المرور».</p>
       </div>
     </div>
   );
