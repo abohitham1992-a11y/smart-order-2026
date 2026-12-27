@@ -1,0 +1,26 @@
+{
+  "appName": "مدير طلبات شي إن",
+  "theme": {
+    "light": {
+      "background": "#f6f4f0",
+      "foreground": "#1e1b18",
+      "primary": "#181615",
+      "primaryForeground": "#ffffff",
+      "mutedForeground": "#6e665f",
+      "border": "#e6e0d6",
+      "ring": "#6d28d9",
+      "destructive": "#b83352"
+    },
+    "dark": {
+      "background": "#111013",
+      "foreground": "#f4f1ec",
+      "primary": "#f4f1ec",
+      "primaryForeground": "#141316",
+      "mutedForeground": "#a39b93",
+      "border": "#322e38",
+      "ring": "#a78bfa",
+      "destructive": "#fb7185"
+    },
+    "radiusPx": 12
+  }
+}

@@ -255,3 +255,90 @@
   display: grid;
   gap: 8px;
 }
+
+/* Sign-in card: the original compact Arabic layout, without provider logos. */
+.auth-page {
+  padding-top: 58px;
+}
+
+.auth-card {
+  padding: 28px 24px 24px;
+  border-radius: 28px;
+}
+
+.auth-card .brand {
+  margin-bottom: 28px;
+}
+
+.auth-title {
+  margin-bottom: 14px;
+  font-size: 28px;
+  line-height: 1.35;
+}
+
+.auth-intro {
+  margin-bottom: 24px;
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.auth-form {
+  gap: 20px;
+}
+
+.auth-field {
+  gap: 10px;
+}
+
+.auth-field label {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.auth-field input {
+  min-height: 54px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-size: 16px;
+  text-align: left;
+}
+
+.auth-field input::placeholder {
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.auth-submit {
+  min-height: 56px;
+  border-radius: 14px;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.auth-links {
+  margin-top: 22px;
+  gap: 12px;
+}
+
+.auth-links .account-link {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+  .auth-page {
+    padding: 42px 16px 28px;
+  }
+
+  .auth-card {
+    padding: 24px 20px 22px;
+  }
+
+  .auth-title {
+    font-size: 25px;
+  }
+
+  .auth-intro {
+    font-size: 14px;
+  }
+}

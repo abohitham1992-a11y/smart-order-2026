@@ -1,12 +1,15 @@
-import { SignInButton } from "@lovable.dev/lovable-auth-js";
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
+import type { AuthResult } from "@lovable.dev/lovable-auth-js";
 
 import { BrandHeader } from "@/components/BrandHeader";
 import { lovable } from "@/integrations/lovable-client";
 
 const TITLE = "تسجيل الدخول — مدير طلبات شي إن";
-const DESCRIPTION = "سجّلي الدخول باستخدام Google لإدارة طلباتك وشحناتك وصورك الخاصة.";
+const DESCRIPTION = "سجّلي الدخول ببريدك وكلمة المرور لإدارة طلباتك وشحناتك وصورك الخاصة.";
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+type AuthAction = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { error?: string; error_description?: string } => {
@@ -37,50 +40,114 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const router = useRouter();
   const search = Route.useSearch();
+  const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [pending, setPending] = useState<AuthAction | null>(null);
 
   const failed = search.error
     ? search.error === "access_denied"
       ? "لم يُسمح لهذا الحساب بالدخول."
       : "لم يكتمل تسجيل الدخول، حاولي مرة أخرى."
     : "";
-  const onSignedIn = () => {
-    void router.invalidate();
-  };
+
   const onError = (e: { name?: string; message?: string }) => {
+    setPending(null);
     if (e.name === "AbortError") return;
     setError(e.message || "تعذر إتمام العملية، حاولي مرة أخرى");
   };
 
+  const onResult = (result: AuthResult) => {
+    setPending(null);
+    if (result.error) {
+      onError(result.error);
+      return;
+    }
+    void router.invalidate();
+  };
+
+  const startAuth = (action: AuthAction) => {
+    const value = email.trim();
+    if (!EMAIL_PATTERN.test(value) || value.length > 255) {
+      setError("اكتبي بريداً إلكترونياً صحيحاً.");
+      return;
+    }
+
+    setError("");
+    setPending(action);
+    const options = {
+      callbackURL: "/",
+      errorCallbackURL: "/auth",
+      locale: "ar",
+      loginMethod: "email" as const,
+      loginHint: value,
+    };
+    // Start immediately from the user's action so the browser allows the popup.
+    const request = action === "signup" ? lovable.auth.signUp(options) : lovable.auth.signIn(options);
+    void request.then(onResult).catch(onError);
+  };
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    startAuth("signin");
+  };
+
   return (
-    <div className="account-page">
-      <div className="account-card">
+    <div className="account-page auth-page">
+      <div className="account-card auth-card">
         <BrandHeader />
-        <h2 className="account-title">تسجيل الدخول</h2>
-        <p className="account-text">
-          ادخلي باستخدام Google فقط لتظهر لك طلباتك وصورك الخاصة على أي جهاز.
-          عند الدخول لأول مرة يُنشأ حسابك تلقائياً، ويصل طلب اعتمادك إلى المسؤول.
+        <h2 className="account-title auth-title">تسجيل الدخول</h2>
+        <p className="account-text auth-intro">
+          ادخلي بإيميلك لتظهر لك طلباتك وصورك الخاصة على أي جهاز. كلمة المرور تُكتب بأمان في
+          الخطوة التالية، ويصل طلب اعتماد الحساب الجديد إلى المسؤول.
         </p>
         {failed ? (
-          <div className="account-note error">
+          <div className="account-note error" role="alert">
             {failed}
             {search.error_description ? <div dir="auto">{search.error_description}</div> : null}
           </div>
         ) : null}
-        {error ? <div className="account-note error">{error}</div> : null}
-        <div className="account-form">
-          <SignInButton
-            client={lovable.auth}
-            callbackURL="/"
-            errorCallbackURL="/auth"
-            locale="ar"
-            onSignedIn={onSignedIn}
-            onError={onError}
+        {error ? (
+          <div className="account-note error" role="alert">
+            {error}
+          </div>
+        ) : null}
+        <form className="account-form auth-form" onSubmit={submit}>
+          <div className="field auth-field">
+            <label htmlFor="auth-email">البريد الإلكتروني</label>
+            <input
+              id="auth-email"
+              name="email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              dir="ltr"
+              placeholder="name@example.com"
+              maxLength={255}
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </div>
+          <button
+            type="submit"
+            className="btn btn-primary auth-submit"
+            aria-busy={pending === "signin"}
           >
-            <button type="button" className="btn btn-primary">
-              دخول
-            </button>
-          </SignInButton>
+            {pending === "signin" ? "جارٍ فتح الدخول…" : "دخول"}
+          </button>
+        </form>
+        <div className="account-links auth-links">
+          <button
+            type="button"
+            className="account-link"
+            aria-busy={pending === "signup"}
+            onClick={() => startAuth("signup")}
+          >
+            {pending === "signup" ? "جارٍ فتح إنشاء الحساب…" : "ليس لديك حساب؟ أنشئي حساباً"}
+          </button>
+          <button type="button" className="account-link" onClick={() => startAuth("signin")}>
+            نسيت كلمة المرور
+          </button>
         </div>
       </div>
     </div>
