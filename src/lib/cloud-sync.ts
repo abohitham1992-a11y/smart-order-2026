@@ -378,6 +378,7 @@ export function createCloudSync(userId: string, onError: (message: string) => vo
     /** Resolves once every queued save has finished. */
     async idle() {
       for (let current = running; current; current = running) await current;
+      if (failed) throw new Error("تعذر حفظ التغييرات في حسابك، تحققي من الاتصال بالإنترنت");
     },
 
     /** Returns fresh state when another device changed something, otherwise null. */

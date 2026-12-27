@@ -118,7 +118,9 @@
             <span>استيراد JSON</span>
           </button>
           <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
+          <button type="button" id="downloadFullBackupBtn" class="btn export-zip-btn" onclick="downloadFullBackupFile()">تنزيل الطلبات والشحنات مع الصور (ZIP)</button>
           <button type="button" id="importImagesBtn" class="btn import-json-btn" onclick="document.getElementById('importImagesFile').click()">رفع الطلبات والصور (ZIP)</button>
+          <p style="font-size:12px; margin:4px 0;">لنقل البيانات إلى حساب آخر: جهّزي النسخة الكاملة ثم نزّليها، وارفعي نفس ملف ZIP في الحساب الآخر. لا تحتاجين ملف JSON منفصلاً.</p>
           <input type="file" id="importImagesFile" aria-label="ملف الطلبات والصور ZIP" accept=".zip,application/zip,application/x-zip-compressed" style="display:none" onchange="importImagesArchive(event)" />
         </div>
       </div>

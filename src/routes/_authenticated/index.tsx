@@ -9,6 +9,8 @@ import { isRecord, toNumber } from "@/lib/plain";
 import {
   downloadBackup,
   downloadImagesZip,
+  prepareFullBackup,
+  deliverArchive,
   mergeImport,
   parseBackup,
   previewImport,
@@ -49,6 +51,8 @@ declare global {
     sheinBackup?: {
       downloadBackup: typeof downloadBackup;
       downloadImagesZip: typeof downloadImagesZip;
+      prepareFullBackup: typeof prepareFullBackup;
+      deliverArchive: typeof deliverArchive;
       mergeImport: typeof mergeImport;
       parseBackup: typeof parseBackup;
       previewImport: typeof previewImport;
@@ -198,7 +202,7 @@ function Index() {
         window.sheinCloud = sync;
         window.sheinExcel = { exportExcel };
         window.sheinMoney = orderMoneyRules;
-        window.sheinBackup = { downloadBackup, downloadImagesZip, mergeImport, parseBackup, previewImport, readImageArchive };
+        window.sheinBackup = { downloadBackup, downloadImagesZip, prepareFullBackup, deliverArchive, mergeImport, parseBackup, previewImport, readImageArchive };
         window.initSheinApp?.(initial);
         if (legacy) {
           sync.save(legacy);

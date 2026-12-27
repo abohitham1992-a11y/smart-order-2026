@@ -1,8 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+const writes = vi.hoisted(() => ({ upsert: vi.fn() }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {
+  from: () => ({ upsert: writes.upsert }),
+} }));
 
-import { stableStringify } from "@/lib/cloud-sync";
+import { createCloudSync, stableStringify } from "@/lib/cloud-sync";
 
 // A row counts as changed, and gets rewritten, only when this text differs from what was last
 // loaded. The database returns keys in its own order, so order must never count as a change;
@@ -24,4 +27,21 @@ describe("stableStringify", () => {
   it("keeps the order of images, which the merchant chose", () => {
     expect(stableStringify({ images: ["a", "b"] })).not.toBe(stableStringify({ images: ["b", "a"] }));
   });
+});
+
+it("does not confirm an import saved when Cloud rejected the write, and allows retry", async () => {
+  const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+  try {
+    writes.upsert.mockResolvedValueOnce({ error: new Error("offline") });
+    const sync = createCloudSync("target", vi.fn());
+    const state = { orders: [], shipments: [], fxRate: 412, usdRate: 3.83,
+      displayCurrency: "SAR", notificationsEnabled: false, activityLogs: [] };
+    sync.save(state);
+    await expect(sync.idle()).rejects.toThrow("تعذر حفظ التغييرات");
+    writes.upsert.mockResolvedValueOnce({ error: null });
+    sync.save(state);
+    await expect(sync.idle()).resolves.toBeUndefined();
+  } finally {
+    consoleError.mockRestore();
+  }
 });

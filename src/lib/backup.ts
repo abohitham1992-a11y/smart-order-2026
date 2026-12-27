@@ -223,6 +223,69 @@ function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
+/** Called directly from the ready-download button, preserving mobile user activation. */
+export async function deliverArchive(blob: Blob, name: string) {
+  const file = new File([blob], name, { type: blob.type });
+  if (window.matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file], title: name });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+  }
+  saveBlob(blob, name);
+}
+
+/** A self-contained backup: never offer an incomplete transfer as a complete one. */
+export async function prepareFullBackup(
+  state: BackupFile,
+  pathOf: (src: string) => string | undefined,
+  onProgress: (percent: number) => void,
+): Promise<{ blob: Blob; name: string; count: number }> {
+  const { default: JSZip } = await import("jszip");
+  const zip = new JSZip();
+  const portable: BackupFile = { orders: [], shipments: [] };
+  let count = 0;
+  let totalBytes = 0;
+  const total = zipEntries(state, pathOf).length;
+  for (const kind of ["orders", "shipments"] as const) {
+    for (const [recordIndex, item] of state[kind].entries()) {
+      const images: string[] = [];
+      for (const [imageIndex, src] of (item.images ?? []).entries()) {
+        if (!src) continue;
+        const response = await fetch(src);
+        if (!response.ok) throw new Error("تعذر قراءة إحدى الصور؛ لم تُجهّز النسخة. تحققي من الاتصال وحاولي مجدداً");
+        const bytes = await response.arrayBuffer();
+        totalBytes += bytes.byteLength;
+        if (bytes.byteLength > 10 * 1024 * 1024 || totalBytes > 190 * 1024 * 1024) {
+          throw new Error("الحد الأقصى 10 ميجابايت للصورة و190 ميجابايت لمجموع الصور في النسخة");
+        }
+        // Numeric positions keep names unique even when sanitized IDs or labels collide.
+        const name = `${kind}/${recordIndex + 1}/${imageIndex + 1}.${extensionOf(src, pathOf(src))}`;
+        zip.file(name, bytes);
+        images.push(`zip:${name}`);
+        count++;
+        onProgress(Math.round(count / Math.max(total, 1) * 90));
+      }
+      portable[kind].push({ ...item, images });
+    }
+  }
+  const manifest = JSON.stringify({ version: 3, ...portable });
+  if (manifest.length > 10 * 1024 * 1024 || count + 1 > 2990) {
+    throw new Error("النسخة كبيرة جداً؛ الحد الأقصى 2989 صورة و10 ميجابايت لبيانات الطلبات");
+  }
+  zip.file("backup.json", manifest);
+  if (Object.keys(zip.files).length > 3000) {
+    throw new Error("تحتوي النسخة على عدد كبير جداً من ملفات الصور والمجلدات");
+  }
+  const blob = await zip.generateAsync({ type: "blob", compression: "STORE" }, (meta) =>
+    onProgress(90 + Math.round(meta.percent / 10)),
+  );
+  if (blob.size > 200 * 1024 * 1024) throw new Error("حجم النسخة أكبر من 200 ميجابايت");
+  return { blob, name: `shein-complete-backup-${dateStamp(new Date())}.zip`, count };
+}
+
 export function downloadBackup(state: SheinState): string {
   const now = new Date();
   const name = backupFileName(now);

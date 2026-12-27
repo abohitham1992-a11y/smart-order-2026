@@ -332,6 +332,75 @@
   }
 
   let pendingImport = null;
+  let readyArchive = null;
+
+  async function downloadFullBackupFile() {
+    const btn = document.getElementById('downloadFullBackupBtn');
+    if (!btn || btn.disabled || !window.sheinBackup || !window.sheinCloud) return;
+    if (readyArchive) {
+      const archive = readyArchive;
+      readyArchive = null;
+      btn.textContent = 'تنزيل الطلبات والشحنات مع الصور (ZIP)';
+      await window.sheinBackup.deliverArchive(archive.blob, archive.name);
+      return;
+    }
+    btn.disabled = true;
+    btn.setAttribute('aria-busy', 'true');
+    try {
+      const snapshot = structuredClone(state);
+      readyArchive = await window.sheinBackup.prepareFullBackup(snapshot,
+        src => window.sheinCloud.imagePath(src),
+        percent => { btn.textContent = `جاري تجهيز النسخة ${percent}%`; });
+      btn.textContent = 'النسخة جاهزة — تنزيل الملف';
+      showToast(`النسخة جاهزة: ${snapshot.orders.length} طلب و${snapshot.shipments.length} شحنة و${readyArchive.count} صورة. اضغطي لتنزيل الملف`);
+    } catch (err) {
+      readyArchive = null;
+      btn.textContent = 'تنزيل الطلبات والشحنات مع الصور (ZIP)';
+      showToast(err instanceof Error ? err.message : 'تعذر تجهيز النسخة الكاملة');
+    } finally {
+      btn.disabled = false;
+      btn.removeAttribute('aria-busy');
+    }
+  }
+
+  function previewBackup(imported, name, hint) {
+    pendingImport = imported;
+    const preview = window.sheinBackup.previewImport(state, imported);
+    const duplicates = preview.orders.duplicate + preview.shipments.duplicate;
+    document.getElementById('importFileName').textContent = name;
+    document.getElementById('importImagesHint').textContent = hint;
+    document.getElementById('importPreview').innerHTML =
+      cell(preview.orders.total, 'طلبات في الملف') + cell(preview.shipments.total, 'شحنات في الملف') +
+      cell(preview.orders.fresh, 'طلبات جديدة') + cell(preview.shipments.fresh, 'شحنات جديدة') +
+      cell(preview.orders.duplicate, 'طلبات مكررة') + cell(preview.shipments.duplicate, 'شحنات مكررة');
+    document.getElementById('importDuplicateHint').textContent = duplicates
+      ? `يوجد ${duplicates} سجل مكرر موجود عندك مسبقاً. ماذا نفعل به؟`
+      : 'لا يوجد سجل مكرر، كل ما في الملف جديد.';
+    document.getElementById('importModes').style.display = duplicates ? '' : 'none';
+    document.querySelector('input[name="importMode"][value="skip"]').checked = true;
+    document.getElementById('importModal').classList.add('open');
+  }
+
+  async function importImagesArchive(event) {
+    const input = event.target;
+    const file = input.files && input.files[0];
+    const btn = document.getElementById('importImagesBtn');
+    if (!file || btn.disabled || !window.sheinBackup || !window.sheinCloud) return;
+    btn.disabled = true;
+    try {
+      const result = await window.sheinBackup.readImageArchive(file, state,
+        src => window.sheinCloud.imagePath(src),
+        count => { btn.textContent = `جاري قراءة الصور ${count}`; });
+      previewBackup(result.file, file.name, `يحتوي الملف على ${result.count} صورة. ستُرفع إلى حسابك وترتبط بطلباتها وشحناتها عند الدمج.` +
+        (result.unmatched ? ` لم تُطابق ${result.unmatched} صورة؛ استوردي بياناتها JSON أولاً.` : ''));
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'تعذر قراءة ملف ZIP');
+    } finally {
+      input.value = '';
+      btn.disabled = false;
+      btn.textContent = 'رفع الطلبات والصور (ZIP)';
+    }
+  }
 
   function cell(value, text) {
     return `<div><strong>${value}</strong><span>${text}</span></div>`;
@@ -363,23 +432,7 @@
         showToast('الملف لا يحتوي على طلبات أو شحنات');
         return;
       }
-      pendingImport = imported;
-      const preview = window.sheinBackup.previewImport(state, imported);
-      const duplicates = preview.orders.duplicate + preview.shipments.duplicate;
-      document.getElementById('importFileName').textContent = file.name;
-      document.getElementById('importPreview').innerHTML =
-        cell(preview.orders.total, 'طلبات في الملف') +
-        cell(preview.shipments.total, 'شحنات في الملف') +
-        cell(preview.orders.fresh, 'طلبات جديدة') +
-        cell(preview.shipments.fresh, 'شحنات جديدة') +
-        cell(preview.orders.duplicate, 'طلبات مكررة') +
-        cell(preview.shipments.duplicate, 'شحنات مكررة');
-      document.getElementById('importDuplicateHint').textContent = duplicates
-        ? `يوجد ${duplicates} سجل مكرر موجود عندك مسبقاً. ماذا نفعل به؟`
-        : 'لا يوجد سجل مكرر، كل ما في الملف جديد.';
-      document.getElementById('importModes').style.display = duplicates ? '' : 'none';
-      document.querySelector('input[name="importMode"][value="skip"]').checked = true;
-      document.getElementById('importModal').classList.add('open');
+      previewBackup(imported, file.name, 'ملف JSON وحده لا ينقل الصور بين الحسابات؛ استخدمي النسخة الكاملة ZIP لنقل الصور.');
     });
     reader.readAsText(file);
   }
@@ -410,6 +463,7 @@
       state.shipments = result.shipments;
       saveState();
       renderAll();
+      await window.sheinCloud.idle();
       closeImportModal();
       if (!result.added && !result.updated) {
         showToast(`لم يُضف شيء: كل السجلات (${result.skipped}) موجودة مسبقاً`);
@@ -418,7 +472,7 @@
       }
     } catch (err) {
       console.error(err);
-      showToast('فشل الاستيراد، تحققي من الاتصال وحاولي مرة أخرى. لم يتغير شيء في بياناتك');
+      showToast('لم يكتمل حفظ الاستيراد في حسابك. تحققي من الاتصال ثم حاولي مجدداً؛ قد تظهر البيانات مؤقتاً قبل حفظها');
     } finally {
       btn.disabled = false;
       btn.textContent = 'دمج البيانات';
@@ -451,9 +505,12 @@
     copyInvoiceText,
     exportBackup,
     downloadImagesZipFile,
+    downloadFullBackupFile,
+    importImagesArchive,
     exportExcelFile,
     importBackup,
     confirmImport,
+    closeImportModal,
     initSheinApp,
     sheinApplyRemote,
   });
