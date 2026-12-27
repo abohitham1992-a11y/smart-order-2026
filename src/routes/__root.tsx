@@ -11,6 +11,12 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import sheinCss from "../shein.css?url";
+import accountCss from "../account.css?url";
+import { AuthSessionProvider } from "@lovable.dev/lovable-auth-js";
+
+import { loadSession } from "../integrations/auth/session";
+import { lovable } from "../integrations/lovable-client";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -74,6 +80,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  headers: () => ({ "Cache-Control": "private, no-store" }),
+  beforeLoad: async () => ({ session: await loadSession() }),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -81,11 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "مدير طلبات شي إن" },
+      { name: "description", content: "إدارة طلبات شي إن، الصور، الشحنات والحسابات بسهولة" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "مدير طلبات شي إن" },
+      { property: "og:description", content: "إدارة طلبات شي إن، الصور، الشحنات والحسابات بسهولة" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:site", content: "@Lovable" },
@@ -95,7 +103,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: appCss,
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "stylesheet", href: sheinCss },
+      { rel: "stylesheet", href: accountCss },
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
     ],
   }),
   shellComponent: RootShell,
@@ -106,7 +116,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="ar" dir="rtl">
       <head>
         <HeadContent />
       </head>
@@ -119,12 +129,22 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
-  const { queryClient } = Route.useRouteContext();
+  const { queryClient, session } = Route.useRouteContext();
+
+  useEffect(() => {
+    // The app script applies the saved light/dark choice itself; this covers the account screens.
+    if (!document.documentElement.hasAttribute("data-theme")) {
+      const saved = localStorage.getItem("shein_theme_lyan_v1") === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", saved);
+    }
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthSessionProvider client={lovable.auth} session={session}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </AuthSessionProvider>
     </QueryClientProvider>
   );
 }

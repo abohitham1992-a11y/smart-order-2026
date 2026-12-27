@@ -1,0 +1,103 @@
+{
+  "source": "https://github.com/abohitham1992-a11y/shein-tracking.git",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "GitHub source",
+      "outcome": "preserve source UI and behavior",
+      "status": "verified",
+      "next_action": "Original interface/styles/scripts preserved; original application routes copied."
+    },
+    {
+      "capability": "schema",
+      "source": "drizzle/migrations/0000_smartorder_schema.sql",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Original schema applied; source token-email fallback removed for target Auth; owner role invitation added."
+    },
+    {
+      "capability": "records",
+      "source": "not bundled",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "request existing table exports"
+    },
+    {
+      "capability": "auth identities",
+      "source": "Lovable Auth source integration",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "Target managed Auth enabled; source user exports absent. Reserved admin role for abu.hitham.1992@gmail.com, consumed on sign-in; owner sign-in remains unverified."
+    },
+    {
+      "capability": "authorization",
+      "source": "roles and RLS",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Original RLS preserved; admin page tested with temporary test-account role, then removed; original owner UUID not copied."
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "merchant-images private bucket",
+      "outcome": "migrate",
+      "status": "pending",
+      "next_action": "request existing image files"
+    },
+    {
+      "capability": "external providers",
+      "source": "no other required provider detected",
+      "outcome": "preserve",
+      "status": "inspected",
+      "next_action": "No required third-party credentials detected besides project-managed services."
+    },
+    {
+      "capability": "public endpoints",
+      "source": "cleanup-images and storage-check",
+      "outcome": "preserve",
+      "status": "partially_verified",
+      "next_action": "Both handlers copied and reject unauthenticated callers; scheduled authenticated execution waits on target scheduling setup."
+    },
+    {
+      "capability": "callbacks",
+      "source": "api/auth.$",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Generated target auth callback used; sign-in reaches target authorize URL."
+    },
+    {
+      "capability": "webhooks",
+      "source": "optional admin storage webhook",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "restore settings from export"
+    },
+    {
+      "capability": "schedules",
+      "source": "job routes; no schedule definitions bundled",
+      "outcome": "preserve",
+      "status": "pending",
+      "next_action": "Source includes storage-check hourly intent and cleanup endpoint but no complete schedule definitions; scheduling authentication must be configured after publishing."
+    },
+    {
+      "capability": "secrets",
+      "source": "platform-provided Cloud and Auth configuration",
+      "outcome": "replace platform metadata",
+      "status": "partially_verified",
+      "next_action": "Target Cloud/Auth bindings active; managed cron provisioning is unsupported for target stack."
+    },
+    {
+      "capability": "cutover",
+      "source": "new project URL",
+      "outcome": "retain source URLs until verified",
+      "status": "pending",
+      "next_action": "Preview ready; publishing and original data migration remain."
+    },
+    {
+      "capability": "verification",
+      "source": "source test suite",
+      "outcome": "preserve",
+      "status": "partially_verified",
+      "next_action": "55 tests pass; sign-in authorize, create/reload/edit/delete order, admin storage report and mobile interface checked. Old-user sign-in/ownership, file migration and scheduled execution not verified."
+    }
+  ]
+}

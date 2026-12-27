@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+# Project architecture
+
+- Preserve the imported TanStack Start application and its original Arabic interface; source parity is the owner's requirement.
+- Use this project's generated Lovable Auth and Lovable Cloud integrations, never source-project credentials, to isolate accounts and persistent data.
+- Keep the original browser scripts in public and the original gated routes; they are the source application's runtime structure.
+- Consume reserved administrator invitations atomically on the server using the authenticated identity; only service-role execution may redeem them, so unrelated accounts cannot elevate permissions.

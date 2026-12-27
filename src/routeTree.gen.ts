@@ -9,50 +9,186 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiAuthSplatRouteImport } from './routes/api/auth.$'
+import { Route as ApiPublicJobsCleanupImagesRouteImport } from './routes/api/public/jobs/cleanup-images'
+import { Route as ApiPublicJobsStorageCheckRouteImport } from './routes/api/public/jobs/storage-check'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsCleanupImagesRoute =
+  ApiPublicJobsCleanupImagesRouteImport.update({
+    id: '/api/public/jobs/cleanup-images',
+    path: '/api/public/jobs/cleanup-images',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicJobsStorageCheckRoute =
+  ApiPublicJobsStorageCheckRouteImport.update({
+    id: '/api/public/jobs/storage-check',
+    path: '/api/public/jobs/storage-check',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/public/jobs/cleanup-images': typeof ApiPublicJobsCleanupImagesRoute
+  '/api/public/jobs/storage-check': typeof ApiPublicJobsStorageCheckRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/admin': typeof AuthenticatedAdminRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/public/jobs/cleanup-images': typeof ApiPublicJobsCleanupImagesRoute
+  '/api/public/jobs/storage-check': typeof ApiPublicJobsStorageCheckRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/admin': typeof AuthenticatedAdminRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/public/jobs/cleanup-images': typeof ApiPublicJobsCleanupImagesRoute
+  '/api/public/jobs/storage-check': typeof ApiPublicJobsStorageCheckRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/api/auth/$'
+    | '/api/public/jobs/cleanup-images'
+    | '/api/public/jobs/storage-check'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/auth'
+    | '/admin'
+    | '/'
+    | '/api/auth/$'
+    | '/api/public/jobs/cleanup-images'
+    | '/api/public/jobs/storage-check'
+  id:
+    | '__root__'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/admin'
+    | '/_authenticated/'
+    | '/api/auth/$'
+    | '/api/public/jobs/cleanup-images'
+    | '/api/public/jobs/storage-check'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiPublicJobsCleanupImagesRoute: typeof ApiPublicJobsCleanupImagesRoute
+  ApiPublicJobsStorageCheckRoute: typeof ApiPublicJobsStorageCheckRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/': {
+      id: '/_authenticated/'
       path: '/'
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin': {
+      id: '/_authenticated/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/cleanup-images': {
+      id: '/api/public/jobs/cleanup-images'
+      path: '/api/public/jobs/cleanup-images'
+      fullPath: '/api/public/jobs/cleanup-images'
+      preLoaderRoute: typeof ApiPublicJobsCleanupImagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/storage-check': {
+      id: '/api/public/jobs/storage-check'
+      path: '/api/public/jobs/storage-check'
+      fullPath: '/api/public/jobs/storage-check'
+      preLoaderRoute: typeof ApiPublicJobsStorageCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAdminRoute: AuthenticatedAdminRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiPublicJobsCleanupImagesRoute: ApiPublicJobsCleanupImagesRoute,
+  ApiPublicJobsStorageCheckRoute: ApiPublicJobsStorageCheckRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
