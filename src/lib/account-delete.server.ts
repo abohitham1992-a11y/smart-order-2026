@@ -40,22 +40,23 @@ export async function deleteMerchantAccount(userId: string) {
     .eq("id", userId);
   if (locked.error) throw locked.error;
 
+  // Keep the suspended profile visible for a retry if identity or data cleanup fails.
+  try {
+    await getIdentity().deleteUser(userId);
+  } catch (error) {
+    if (!(error instanceof IdentityError && error.code === "NOT_FOUND")) throw error;
+  }
+
   await removeImages(userId);
   for (const table of ["orders", "shipments", "user_settings"] as const) {
     const { error } = await supabaseAdmin.from(table).delete().eq("user_id", userId);
     if (error) throw error;
   }
 
-  // The profile goes first and takes the note with it; the sign-in itself is removed last.
-  const leftover = await supabaseAdmin.from("profiles").delete().eq("id", userId);
-  if (leftover.error) throw leftover.error;
+  const notes = await supabaseAdmin.from("account_notes").delete().eq("user_id", userId);
+  if (notes.error) throw notes.error;
   const roles = await supabaseAdmin.from("user_roles").delete().eq("user_id", userId);
   if (roles.error) throw roles.error;
-
-  try {
-    await getIdentity().deleteUser(userId);
-  } catch (error) {
-    if (error instanceof IdentityError && error.code === "NOT_FOUND") return;
-    throw error;
-  }
+  const leftover = await supabaseAdmin.from("profiles").delete().eq("id", userId);
+  if (leftover.error) throw leftover.error;
 }

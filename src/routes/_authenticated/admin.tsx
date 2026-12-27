@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import {
   Link,
   createFileRoute,
@@ -10,6 +11,10 @@ import { useState } from "react";
 
 import { BrandHeader } from "@/components/BrandHeader";
 import { StoragePanel } from "@/components/StoragePanel";
+import {
+  AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 import { supabase } from "@/integrations/supabase/client";
 import {
   accountStateLabel,
@@ -18,6 +23,7 @@ import {
   type AccountStatus,
   type MerchantAccount,
 } from "@/lib/account";
+import { deleteAccount } from "@/lib/account.functions";
 
 const TITLE = "إدارة حسابات التاجرات وطلبات الاعتماد";
 // Accounts drawn at a time; the list itself has no upper limit.
@@ -89,6 +95,22 @@ function sortAccounts(list: MerchantAccount[]) {
 function AdminPage() {
   const { account } = Route.useRouteContext();
   const queryClient = useQueryClient();
+  const [confirmation, setConfirmation] = useState<{
+    merchant: MerchantAccount; action: "suspend" | "delete";
+  } | null>(null);
+  const [result, setResult] = useState("");
+  const removeAccount = useServerFn(deleteAccount);
+  const remove = useMutation({
+    mutationFn: (id: string) => removeAccount({ data: { id, confirmed: true } }),
+    onSuccess: () => {
+      setConfirmation(null);
+      setResult("تم حذف الحساب وبياناته نهائياً.");
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: accountsQuery.queryKey });
+      void queryClient.invalidateQueries({ queryKey: ["storage-report"] });
+    },
+  });
   // The list is re-read every 20 seconds; that moment is "now" for the trial countdowns.
   const { data, dataUpdatedAt } = useSuspenseQuery({ ...accountsQuery, refetchInterval: 20000 });
 
@@ -99,6 +121,12 @@ function AdminPage() {
         _status: input.status,
       });
       if (error) throw error;
+    },
+    onSuccess: (_data, input) => {
+      setConfirmation(null);
+      setResult(input.status === "suspended"
+        ? "تم إيقاف الحساب مع الاحتفاظ بطلباته وصوره."
+        : "تم اعتماد الحساب.");
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: accountsQuery.queryKey }),
   });
@@ -117,7 +145,14 @@ function AdminPage() {
     onSuccess: () => setEditing(null),
     onSettled: () => queryClient.invalidateQueries({ queryKey: accountsQuery.queryKey }),
   });
-  const busy = setStatus.isPending || saveNote.isPending;
+  const busy = setStatus.isPending || saveNote.isPending || remove.isPending;
+
+  function askConfirmation(merchant: MerchantAccount, action: "suspend" | "delete") {
+    remove.reset();
+    setStatus.reset();
+    setResult("");
+    setConfirmation({ merchant, action });
+  }
 
   const [search, setSearch] = useState("");
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -129,6 +164,44 @@ function AdminPage() {
 
   return (
     <div className="account-page wide">
+      <AlertDialog open={confirmation !== null} onOpenChange={(open) => {
+        if (!open && !busy) setConfirmation(null);
+      }}>
+        <AlertDialogContent dir="rtl" style={{
+          background: "var(--surface)", color: "var(--text)",
+          width: "calc(100% - 32px)", boxSizing: "border-box", animation: "none",
+        }}>
+          <AlertDialogTitle>
+            {confirmation?.action === "delete" ? "تأكيد حذف الحساب نهائياً" : "تأكيد إيقاف الحساب"}
+          </AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div>
+              <p>الحساب: <bdi>{confirmation?.merchant.email}</bdi></p>
+              <p>{confirmation?.action === "delete"
+                ? "تحذير: سيُحذف حساب التاجرة وجميع طلباتها وشحناتها وصورها وملاحظاتها نهائياً. لا يمكن التراجع عن الحذف. يُنصح بتنزيل نسخة كاملة قبل المتابعة."
+                : "سيُمنع الحساب من استخدام البرنامج، مع الاحتفاظ بالإيميل والطلبات والشحنات والصور. يمكنك إعادة اعتماده لاحقاً."}</p>
+            </div>
+          </AlertDialogDescription>
+          {remove.isError || setStatus.isError ? (
+            <p role="alert" className="account-note error">
+              {confirmation?.action === "delete"
+                ? "تعذر إكمال الحذف. قد يكون الحساب موقوفاً أو حُذف جزء من بياناته؛ حاول إكمال الحذف مرة أخرى."
+                : "تعذر إيقاف الحساب، حاول مرة أخرى."}
+            </p>
+          ) : null}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>إلغاء</AlertDialogCancel>
+            <button type="button" className="btn btn-rose" disabled={busy}
+              onClick={() => {
+                if (!confirmation) return;
+                if (confirmation.action === "delete") remove.mutate(confirmation.merchant.id);
+                else setStatus.mutate({ id: confirmation.merchant.id, status: "suspended" });
+              }}>
+              {busy ? "جارٍ التنفيذ…" : confirmation?.action === "delete" ? "نعم، حذف نهائي" : "نعم، إيقاف الحساب"}
+            </button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <StoragePanel />
       <div className="account-card">
         <BrandHeader />
@@ -145,6 +218,8 @@ function AdminPage() {
           <span className="badge b-partial">بانتظار الاعتماد: {waiting}</span>
           <span className="badge b-neutral">كل الحسابات: {merchants.length}</span>
         </div>
+
+        {result ? <div role="status" className="account-note">{result}</div> : null}
 
         {setStatus.isError ? (
           <div className="account-note error" style={{ marginTop: 12 }}>
@@ -257,11 +332,15 @@ function AdminPage() {
                       type="button"
                       className="btn btn-sm btn-rose"
                       disabled={busy}
-                      onClick={() => setStatus.mutate({ id: m.id, status: "suspended" })}
+                      onClick={() => askConfirmation(m, "suspend")}
                     >
                       رفض / إيقاف
                     </button>
                   ) : null}
+                  <button type="button" className="btn btn-sm btn-rose" disabled={busy}
+                    onClick={() => askConfirmation(m, "delete")}>
+                    حذف الحساب نهائياً
+                  </button>
                   <button
                     type="button"
                     className="btn btn-sm btn-sky"

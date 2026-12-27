@@ -1,14 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 import { deletionRefusal } from "./account";
+import { accountDeletionInput } from "./account-delete";
 
 /** The admin removes a merchant's account completely, so the same email can register again. */
 export const deleteAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d) => z.object({ id: z.string().uuid() }).parse(d))
+  .inputValidator((d) => accountDeletionInput.parse(d))
   .handler(async ({ data, context }) => {
     const role = await context.supabase.rpc("has_role", {
       _user_id: context.userId,
