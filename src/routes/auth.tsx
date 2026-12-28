@@ -1,13 +1,14 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import type { AuthResult } from "@lovable.dev/lovable-auth-js";
+import { z } from "zod";
 
 import { BrandHeader } from "@/components/BrandHeader";
 import { lovable } from "@/integrations/lovable-client";
 
 const TITLE = "تسجيل الدخول — مدير طلبات شي إن";
 const DESCRIPTION = "سجّلي الدخول ببريدك وكلمة المرور لإدارة طلباتك وشحناتك وصورك الخاصة.";
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const emailSchema = z.string().trim().email().max(255);
 
 type AuthAction = "signin" | "signup";
 
@@ -66,8 +67,8 @@ function AuthPage() {
   };
 
   const startAuth = (action: AuthAction) => {
-    const value = email.trim();
-    if (!EMAIL_PATTERN.test(value) || value.length > 255) {
+    const parsed = emailSchema.safeParse(email);
+    if (!parsed.success) {
       setError("اكتبي بريداً إلكترونياً صحيحاً.");
       return;
     }
@@ -79,7 +80,7 @@ function AuthPage() {
       errorCallbackURL: "/auth",
       locale: "ar",
       loginMethod: "email" as const,
-      loginHint: value,
+      loginHint: parsed.data,
     };
     // Start immediately from the user's action so the browser allows the popup.
     const request = action === "signup" ? lovable.auth.signUp(options) : lovable.auth.signIn(options);
