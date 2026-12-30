@@ -1,16 +1,13 @@
 import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import type { AuthResult } from "@lovable.dev/lovable-auth-js";
-import { z } from "zod";
 
 import { BrandHeader } from "@/components/BrandHeader";
 import { lovable } from "@/integrations/lovable-client";
+import { getAuthOptions, type AuthAction } from "@/lib/auth-flow";
 
 const TITLE = "تسجيل الدخول — مدير طلبات شي إن";
 const DESCRIPTION = "سجّلي الدخول ببريدك وكلمة المرور لإدارة طلباتك وشحناتك وصورك الخاصة.";
-const emailSchema = z.string().trim().email().max(255);
-
-type AuthAction = "signin" | "signup";
 
 export const Route = createFileRoute("/auth")({
   validateSearch: (s: Record<string, unknown>): { error?: string; error_description?: string } => {
@@ -67,24 +64,16 @@ function AuthPage() {
   };
 
   const startAuth = (action: AuthAction) => {
-    const parsed = emailSchema.safeParse(email);
-    if (!parsed.success) {
-      setError("اكتبي بريداً إلكترونياً صحيحاً.");
-      return;
+    try {
+      const options = getAuthOptions(email, action);
+      setError("");
+      setPending(action);
+      // Start immediately from the user's action so the browser allows the popup.
+      const request = action === "signup" ? lovable.auth.signUp(options) : lovable.auth.signIn(options);
+      void request.then(onResult).catch(onError);
+    } catch (error) {
+      onError(error instanceof Error ? error : { message: "تعذر فتح صفحة الدخول، حاولي مرة أخرى." });
     }
-
-    setError("");
-    setPending(action);
-    const options = {
-      callbackURL: "/",
-      errorCallbackURL: "/auth",
-      locale: "ar",
-      loginMethod: "email" as const,
-      loginHint: parsed.data,
-    };
-    // Start immediately from the user's action so the browser allows the popup.
-    const request = action === "signup" ? lovable.auth.signUp(options) : lovable.auth.signIn(options);
-    void request.then(onResult).catch(onError);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
@@ -146,10 +135,14 @@ function AuthPage() {
           >
             {pending === "signup" ? "جارٍ فتح إنشاء الحساب…" : "ليس لديك حساب؟ أنشئي حساباً"}
           </button>
-          <button type="button" className="account-link" onClick={() => startAuth("signin")}>
-            نسيت كلمة المرور
+          <button type="button" className="account-link" aria-busy={pending === "recovery"} onClick={() => startAuth("recovery")}>
+            {pending === "recovery" ? "جارٍ فتح استعادة كلمة المرور…" : "نسيت كلمة المرور"}
           </button>
         </div>
+        <p className="account-text">
+          لإنشاء حساب أو استعادة كلمة المرور، يمكنك فتح الرابط دون كتابة البريد هنا.
+          لاستعادة كلمة المرور، اختاري «نسيت كلمة المرور» في صفحة الدخول التالية؛ يلزم بريد يستقبل الرسائل.
+        </p>
       </div>
     </div>
   );
