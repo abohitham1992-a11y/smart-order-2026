@@ -233,6 +233,45 @@
     flex-wrap: wrap;
   }
 
+  .top-brand-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .top-brand-row .brand,
+  .top-brand-row .brand > div:last-child {
+    min-width: 0;
+  }
+
+  .top-brand-row .designer-badge {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .header-utilities {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (max-width: 600px) {
+    .top-brand-row {
+      gap: 8px;
+    }
+
+    .top-brand-row .brand {
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .header-utilities {
+      flex-direction: column;
+    }
+  }
+
   .retention-note {
     display: inline-flex;
     align-items: center;
