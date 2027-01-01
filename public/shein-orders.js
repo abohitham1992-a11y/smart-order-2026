@@ -7,12 +7,12 @@
 
   function renderShipmentsSidebar() {
     const container = document.getElementById('shipmentsList');
-    const shipments = state.shipments.filter(sh => window.sheinMoney.matchesOrderDate(sh, selectedOrderDate()));
+    const shipments = state.shipments.filter(sh => window.sheinMoney.matchesOrderDateRange(sh, selectedOrderDate(), selectedOrderEndDate()));
     applyFold('shipments', shipments.length, state.shipments.length);
     if (!shipments.length) {
       container.innerHTML = `
         <div class="side-empty">
-          ${selectedOrderDate() ? 'لا توجد شحنات بتاريخ الطلب المحدد.' : 'لا توجد شحنات في <strong>شحناتي</strong> بعد.<br/>أضيفي رمز التتبع وعدد القطع والحالة وموعد الوصول والوصف والصور لتسهيل متابعتها.'}
+          ${selectedOrderDate() || selectedOrderEndDate() ? 'لا توجد شحنات في فترة تاريخ الطلب المحددة.' : 'لا توجد شحنات في <strong>شحناتي</strong> بعد.<br/>أضيفي رمز التتبع وعدد القطع والحالة وموعد الوصول والوصف والصور لتسهيل متابعتها.'}
         </div>
       `;
       return;

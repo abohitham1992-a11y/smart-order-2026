@@ -131,10 +131,10 @@
     </section>
 
     <section class="filters-bar date-filter-bar" aria-label="تصفية بتاريخ الطلب">
-      <label for="orderDateFilter">تاريخ الطلب</label>
-      <input type="date" id="orderDateFilter" onchange="onOrderDateFilterChange()" />
-      <button type="button" class="btn btn-sm" onclick="clearOrderDateFilter()">كل التواريخ</button>
-      <p>يُطبّق على الطلبات والشحنات والمربعات الأربعة حسب تاريخ عمل الطلب، وليس تاريخ الوصول أو الدفعات.</p>
+      <div id="orderDateRangeControls" class="date-range-controls"></div>
+      <input type="hidden" id="orderDateFilter" />
+      <input type="hidden" id="orderDateEndFilter" />
+      <p>اختاري تاريخ البداية والنهاية؛ تشمل الفترة اليومين وتُطبّق على الطلبات والشحنات والمربعات الأربعة حسب تاريخ عمل الطلب، وليس تاريخ الوصول أو الدفعات. اختيار تاريخ واحد يحدد بداية الفترة أو نهايتها فقط.</p>
     </section>
 
     <section class="stats-grid" id="statsGrid"></section>

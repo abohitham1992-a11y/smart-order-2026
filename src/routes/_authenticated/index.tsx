@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { memo, useEffect, useState } from "react";
 
+import { OrderDateFilter } from "@/components/OrderDateFilter";
 import { useSignOut } from "@/hooks/use-sign-out";
 import { pendingCountQuery } from "@/lib/account";
 import { createCloudSync, isSheinItem, type CloudSync, type SheinState } from "@/lib/cloud-sync";
@@ -60,6 +61,7 @@ declare global {
     };
     sheinExcel?: { exportExcel: (state: SheinState) => Promise<string> };
     sheinMoney?: typeof orderMoneyRules;
+    onOrderDateFilterChange?: () => void;
   }
 }
 
@@ -131,7 +133,10 @@ function readLegacyState(): SheinState | null {
 
 // The original app's markup; public/shein-app.js drives it directly, so React never re-renders it.
 const AppMarkup = memo(function AppMarkup() {
-  return <div data-testid="shein-app" dangerouslySetInnerHTML={{ __html: markup }} />;
+  return <>
+    <div data-testid="shein-app" dangerouslySetInnerHTML={{ __html: markup }} />
+    <OrderDateFilter />
+  </>;
 });
 
 function AccountBar() {

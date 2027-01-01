@@ -477,8 +477,12 @@
     return document.getElementById('orderDateFilter').value;
   }
 
+  function selectedOrderEndDate() {
+    return document.getElementById('orderDateEndFilter').value;
+  }
+
   function ordersForSelectedDate() {
-    return state.orders.filter(order => window.sheinMoney.matchesOrderDate(order, selectedOrderDate()));
+    return state.orders.filter(order => window.sheinMoney.matchesOrderDateRange(order, selectedOrderDate(), selectedOrderEndDate()));
   }
 
   function onOrderDateFilterChange() {
@@ -491,6 +495,7 @@
 
   function clearOrderDateFilter() {
     document.getElementById('orderDateFilter').value = '';
+    document.getElementById('orderDateEndFilter').value = '';
     onOrderDateFilterChange();
   }
 

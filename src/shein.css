@@ -773,15 +773,53 @@
     position: relative;
   }
 
-  .date-filter-bar label { font-weight: 800; }
-  .date-filter-bar input {
-    flex: 1 1 160px;
+  .date-range-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 10px;
+    width: 100%;
+  }
+  .date-range-title { flex: 1 1 100%; }
+  .date-range-field {
+    flex: 1 1 140px;
     min-width: 0;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
+    display: grid;
+    gap: 6px;
+    font-weight: 800;
+  }
+  .date-range-button {
+    width: 100%;
+    justify-content: space-between;
     background: var(--surface-2);
     color: var(--ink);
+  }
+  .date-range-calendar {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border);
+    max-width: calc(100vw - 24px);
+    z-index: 100;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow);
+  }
+  .date-range-calendar [data-slot="calendar"] {
+    background: var(--surface);
+    color: var(--ink);
+  }
+  .date-range-calendar button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+  }
+  .date-range-calendar button:disabled { opacity: 0.35; cursor: default; }
+  .date-range-calendar button:hover:not(:disabled) { background: var(--surface-2); }
+  .date-range-calendar button[data-selected-single="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
   }
   .date-filter-bar p {
     flex: 1 1 100%;

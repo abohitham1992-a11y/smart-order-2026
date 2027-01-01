@@ -35,6 +35,13 @@ export function matchesOrderDate(item: { orderDate?: unknown }, selectedDate: st
   return !selectedDate || item.orderDate === selectedDate;
 }
 
+export function matchesOrderDateRange(item: { orderDate?: unknown }, start: string, end: string): boolean {
+  if (!start && !end) return true;
+  const date = item.orderDate;
+  if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
+  return (!start || date >= start) && (!end || date <= end);
+}
+
 function text(value: unknown): string {
   return typeof value === "string" ? value.trim() : "";
 }
