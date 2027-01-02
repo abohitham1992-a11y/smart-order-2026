@@ -77,7 +77,7 @@
           <button type="button" class="seg-btn" id="viewUSD" onclick="setDisplayCurrency('USD')">عرض بالـ $</button>
         </div>
 
-        <div class="icon-btns">
+        <div class="icon-btns backup-actions">
           <!-- زر تصدير البيانات إلى ملف JSON -->
           <button type="button" id="exportJsonBtn" class="btn export-json-btn" title="تصدير كافة البيانات إلى ملف JSON" onclick="exportBackup()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -100,18 +100,6 @@
             <span id="exportExcelLabel">تصدير Excel</span>
           </button>
 
-          <!-- تحميل كل الصور في ملف ZIP -->
-          <button type="button" id="downloadZipBtn" class="btn export-zip-btn" title="تنزيل الطلبات والشحنات مع الصور في ملف ZIP واحد لنقلها إلى حساب آخر" onclick="downloadImagesZipFile()">
-            <svg class="export-zip-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2"/>
-              <circle cx="8.5" cy="8.5" r="1.5"/>
-              <polyline points="21 15 16 10 5 21"/>
-            </svg>
-            <span class="export-excel-spinner export-zip-spinner" aria-hidden="true"></span>
-            <span id="downloadZipLabel">تحميل الصور (ZIP)</span>
-            <span class="export-zip-progress" aria-hidden="true"><span id="downloadZipBar"></span></span>
-          </button>
-
           <!-- استيراد نسخة JSON -->
           <button type="button" id="importJsonBtn" class="btn import-json-btn" title="استيراد نسخة احتياطية JSON ودمجها مع بياناتك" onclick="document.getElementById('importFile').click()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
@@ -124,7 +112,7 @@
           <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importBackup(event)" />
           <button type="button" id="downloadFullBackupBtn" class="btn export-zip-btn" onclick="downloadFullBackupFile()">تنزيل الطلبات والشحنات مع الصور (ZIP)</button>
           <button type="button" id="importImagesBtn" class="btn import-json-btn" onclick="document.getElementById('importImagesFile').click()">رفع الطلبات والصور (ZIP)</button>
-          <p style="font-size:12px; margin:4px 0;">لنقل البيانات إلى حساب آخر: جهّزي النسخة الكاملة ثم نزّليها، وارفعي نفس ملف ZIP في الحساب الآخر. لا تحتاجين ملف JSON منفصلاً.</p>
+          <p class="backup-actions-hint">لنقل البيانات إلى حساب آخر: جهّزي النسخة الكاملة ثم نزّليها، وارفعي نفس ملف ZIP في الحساب الآخر. لا تحتاجين ملف JSON منفصلاً.</p>
           <input type="file" id="importImagesFile" aria-label="ملف الطلبات والصور ZIP" accept=".zip,application/zip,application/x-zip-compressed" style="display:none" onchange="importImagesArchive(event)" />
         </div>
       </div>

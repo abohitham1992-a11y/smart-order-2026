@@ -426,6 +426,55 @@
     flex-wrap: wrap;
   }
 
+  .backup-actions {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: stretch;
+    width: 100%;
+    gap: 10px;
+  }
+
+  .backup-actions > .btn {
+    grid-column: span 2;
+    min-width: 0;
+    min-height: 44px;
+    line-height: 1.6;
+    white-space: normal;
+  }
+
+  .backup-actions > .btn > svg {
+    flex-shrink: 0;
+  }
+
+  .backup-actions > #downloadFullBackupBtn,
+  .backup-actions > #importImagesBtn {
+    grid-column: span 3;
+  }
+
+  .backup-actions-hint {
+    grid-column: 1 / -1;
+    margin: 2px 0 0;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+  }
+
+  @media (max-width: 600px) {
+    .backup-actions {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .backup-actions > .btn {
+      grid-column: span 1;
+    }
+
+    .backup-actions > #importJsonBtn,
+    .backup-actions > #downloadFullBackupBtn,
+    .backup-actions > #importImagesBtn {
+      grid-column: 1 / -1;
+    }
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
